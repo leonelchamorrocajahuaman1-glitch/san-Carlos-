@@ -1,0 +1,5 @@
+supabase/
+tools/
+butterly-standalone.html
+.env*
+README.md

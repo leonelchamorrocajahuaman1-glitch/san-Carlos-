@@ -1,0 +1,9 @@
+{
+  "name": "san-carlos-cookies",
+  "private": true,
+  "description": "San Carlos Cookies: tienda virtual con lata 3D, Supabase y panel administrativo.",
+  "scripts": {
+    "build": "node tools/write-config.mjs",
+    "dev": "npx --yes serve -l 3000 ."
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · San Carlos Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+<style>.boot-hide{visibility:hidden}</style>
+</head>
+<body class="boot-hide">
+<div id="iconSprite"></div>
+<div class="app">
+  <aside class="side" id="side" aria-label="Menú del panel">
+    <a class="brand" href="#dashboard" id="brand"><div><div class="mark">San Carlos</div><small>Administración</small></div></a>
+    <nav class="nav" id="nav">
+      <a href="#dashboard" data-route="dashboard"><svg class="ic"><use href="#i-layout-dashboard"/></svg>Dashboard</a>
+      <a href="#pedidos" data-route="pedidos"><svg class="ic"><use href="#i-receipt"/></svg>Pedidos<span class="count" id="pendingCount" hidden></span></a>
+      <a href="#productos" data-route="productos"><svg class="ic"><use href="#i-cookie"/></svg>Productos</a>
+      <a href="#inventario" data-route="inventario"><svg class="ic"><use href="#i-boxes"/></svg>Inventario</a>
+      <a href="#clientes" data-route="clientes"><svg class="ic"><use href="#i-users"/></svg>Clientes</a>
+      <a href="#whatsapp" data-route="whatsapp"><svg class="ic"><use href="#i-message-circle"/></svg>Configuración de WhatsApp</a>
+      <a href="#ajustes" data-route="ajustes"><svg class="ic"><use href="#i-settings"/></svg>Configuración general</a>
+    </nav>
+    <div class="side-foot">
+      <div class="nav">
+        <a href="/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-external-link"/></svg>Ver tienda</a>
+        <a href="#" id="logout"><svg class="ic"><use href="#i-log-out"/></svg>Cerrar sesión</a>
+      </div>
+      <div class="who" id="who"></div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menú"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <h1 class="disp" id="pageTitle">Dashboard</h1>
+      <div class="row" id="topActions"></div>
+    </header>
+    <main class="content" id="view" aria-live="polite"></main>
+  </div>
+</div>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/common.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

@@ -1,12 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="es-PE">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>San Carlos Cookies</title>
-<meta name="description" content="San Carlos butter cookies: golden, buttery and slow baked in small batches, in an embossed cobalt tin.">
+<meta name="description" content="San Carlos Cookies: galletas de mantequilla horneadas en pequeños lotes, en nuestra lata azul cobalto con relieve dorado. Compra en línea en presentaciones de 150 g, 300 g y 500 g, con delivery o recojo en tienda.">
+<meta name="theme-color" content="#1F5FE0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="San Carlos Cookies">
+<meta property="og:title" content="San Carlos Cookies · Galletas de mantequilla">
+<meta property="og:description" content="Galletas de mantequilla en la lata azul cobalto. Pide en línea o por WhatsApp.">
+<meta property="og:image" content="assets/og-image.jpg">
+<meta property="og:locale" content="es_PE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="assets/fonts/SourGummy-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/butterly-tin.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<link rel="stylesheet" href="css/store.css">
+<script type="application/ld+json" id="jsonld">{"@context":"https://schema.org","@type":"Bakery","name":"San Carlos Cookies"}</script>
 <script>
   (function () {
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -273,25 +285,25 @@ html.intro .fadeui, html.intro .ck, html.intro .price, html.intro .stepper { opa
 
 <main>
   <!-- ================= HERO ================= -->
-  <section id="hero" class="stagefade" aria-label="San Carlos butter cookies">
-    <nav class="nav fadeui" aria-label="Main">
-      <a class="logo" href="#hero" aria-label="San Carlos home">San Carlos
+  <section id="hero" class="stagefade" aria-label="San Carlos Cookies, galletas de mantequilla">
+    <nav class="nav fadeui" aria-label="Principal">
+      <a class="logo" href="#hero" aria-label="San Carlos, inicio">San Carlos
         <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C60 3 120 2 198 6 C140 5 70 7 6 13 Z" fill="#fff"/></svg>
       </a>
       <div class="nav-mid">
-        <a class="pill light disp" href="#s2">Products</a>
-        <a class="pill dark disp" href="#s4">Collection</a>
+        <a class="pill light disp" href="#tienda">Productos</a>
+        <a class="pill dark disp" href="#s2">Colección</a>
       </div>
       <div class="nav-right">
-        <a class="pill light shop" href="#hero">SHOP</a>
-        <a class="cart" href="#hero" aria-label="Cart, 3 items">
+        <a class="pill light shop" href="#tienda">TIENDA</a>
+        <button type="button" class="cart" id="cartBtn" aria-label="Carrito vacío" aria-controls="drawer">
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>
-          <span class="badge">3</span>
-        </a>
+          <span class="badge" id="cartCount" hidden>0</span>
+        </button>
       </div>
     </nav>
 
-    <h1 class="vhead disp fadeui">Not just<br>butter cookies.</h1>
+    <h1 class="vhead disp fadeui">Mucho más<br>que galletas.</h1>
 
     <div class="ck c1" aria-hidden="true"></div>
     <div class="ck c2" aria-hidden="true"></div>
@@ -301,60 +313,60 @@ html.intro .fadeui, html.intro .ck, html.intro .price, html.intro .stepper { opa
     <svg class="ring fadeui" viewBox="0 0 900 130" preserveAspectRatio="none" aria-hidden="true">
       <ellipse cx="450" cy="65" rx="447" ry="62" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
     </svg>
-    <div class="handle fadeui" id="handle" role="slider" aria-label="Drag to spin the tin" aria-valuetext="Spin" tabindex="0">
+    <div class="handle fadeui" id="handle" role="slider" aria-label="Arrastra para girar la lata" aria-valuetext="Girar" tabindex="0">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5 3 10l4.5 4.5zM12.5 5.5 17 10l-4.5 4.5z" fill="#fff"/></svg>
     </div>
 
-    <div class="thumbs fadeui" role="group" aria-label="Views">
-      <button class="thumb t1 active" id="thumb1" aria-label="Tin view" aria-pressed="true"></button>
-      <button class="thumb t2" aria-label="Cookie view" aria-pressed="false"></button>
+    <div class="thumbs fadeui" role="group" aria-label="Vistas">
+      <button class="thumb t1 active" id="thumb1" aria-label="Ver la lata" aria-pressed="true"></button>
+      <button class="thumb t2" aria-label="Ver las galletas" aria-pressed="false"></button>
     </div>
-    <p class="review fadeui">“The perfect balance of buttery crisp and melt-in-your-mouth. These are next level!”</p>
+    <p class="review fadeui">“El equilibrio perfecto entre lo crocante y lo que se deshace en la boca. ¡Son de otro nivel!”</p>
 
-    <div class="price disp">$18.99</div>
-    <div class="stepper" role="group" aria-label="Quantity">
-      <button id="minus" aria-label="Decrease quantity">−</button>
+    <div class="price disp loading" id="heroPrice" aria-live="polite">S/ —</div>
+    <div class="stepper" role="group" aria-label="Cantidad">
+      <button type="button" id="minus" aria-label="Quitar uno">−</button>
       <span id="qty" aria-live="polite">2</span>
-      <button id="plus" aria-label="Increase quantity">+</button>
+      <button type="button" id="plus" aria-label="Agregar uno">+</button>
     </div>
 
     <div class="arrows fadeui">
-      <button class="arrow prev" id="prev" aria-label="Turn tin left">
+      <button class="arrow prev" id="prev" aria-label="Girar la lata a la izquierda">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       </button>
-      <button class="arrow next" id="next" aria-label="Turn tin right">
+      <button class="arrow next" id="next" aria-label="Girar la lata a la derecha">
         <svg viewBox="0 0 24 24" fill="none" stroke="#071A4D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
-    <div class="chips fadeui" role="group" aria-label="Size">
-      <button class="chip white" aria-pressed="false">150g</button>
-      <button class="chip active" aria-pressed="true">300g</button>
-      <button class="chip" aria-pressed="false">500g</button>
+    <div class="chips fadeui" id="heroChips" role="group" aria-label="Presentación">
+      <button type="button" class="chip white">150g</button>
+      <button type="button" class="chip active">300g</button>
+      <button type="button" class="chip">500g</button>
     </div>
-    <a class="cta disp fadeui" href="#s2">Taste It</a>
+    <button type="button" class="cta disp fadeui" id="heroAdd">Comprar</button>
   </section>
 
   <!-- ================= SECTION 2 ================= -->
-  <section id="s2" aria-label="Discover">
+  <section id="s2" aria-label="Descubre">
     <div class="ribbon" aria-hidden="true">
       <svg viewBox="0 0 1440 260" preserveAspectRatio="none">
         <path id="rpath" d="M-260 70 C 120 30, 380 210, 760 190 S 1300 40, 1700 70" fill="none" stroke="#F4EFE4" stroke-width="150"/>
-        <text id="rtext" dy="29"><textPath id="rtp" href="#rpath" startOffset="0">share anywhere with San Carlos — share anywhere with San Carlos — share anywhere with San Carlos — share anywhere with San Carlos — share anywhere with San Carlos — </textPath></text>
+        <text id="rtext" dy="29"><textPath id="rtp" href="#rpath" startOffset="0">compártelas con San Carlos — compártelas con San Carlos — compártelas con San Carlos — compártelas con San Carlos — compártelas con San Carlos — </textPath></text>
       </svg>
     </div>
     <div class="copy">
-      <h2 class="disp rv">Discover the<br>crunch in<br>every bite.</h2>
-      <p class="rv">Golden, buttery and slow baked in small batches. San Carlos cookies bring a little more joy to your day. Share them, gift them, or keep them all to yourself.</p>
-      <a class="btn disp rv" href="#s3">Discover</a>
+      <h2 class="disp rv">Descubre lo<br>crocante en<br>cada bocado.</h2>
+      <p class="rv">Doradas, con mucha mantequilla y horneadas lento en pequeños lotes. Las galletas San Carlos le ponen un poco más de alegría a tu día. Compártelas, regálalas o guárdalas todas para ti.</p>
+      <a class="btn disp rv" href="#tienda">Ver productos</a>
     </div>
   </section>
 
   <!-- ================= SECTION 3 ================= -->
-  <section id="s3" aria-label="Recipe">
+  <section id="s3" aria-label="Receta">
     <div class="copy">
-      <h2 class="disp rv">A crumb that<br>feels different</h2>
-      <p class="rv">Real butter, a pinch of sea salt and nothing artificial. Every ring, swirl and pretzel is piped by hand, then baked until the edges turn golden.</p>
-      <a class="btn disp rv" href="#s4">Find a Store</a>
+      <h2 class="disp rv">Una miga que<br>se siente distinta</h2>
+      <p class="rv">Mantequilla de verdad, una pizca de sal de mar y nada artificial. Cada aro, espiral y pretzel se forma a mano y se hornea hasta que los bordes quedan dorados.</p>
+      <a class="btn disp rv" href="#contacto">Encuéntranos</a>
     </div>
     <div class="wave" aria-hidden="true">
       <svg viewBox="0 0 1440 300" preserveAspectRatio="none">
@@ -364,16 +376,77 @@ html.intro .fadeui, html.intro .ck, html.intro .price, html.intro .stepper { opa
   </section>
 
   <!-- ================= SECTION 4 ================= -->
-  <section id="s4" aria-label="The tin">
+  <section id="s4" aria-label="La lata">
     <div class="copy">
-      <h2 class="disp rv">Designed to<br>be seen. Not<br>just eaten.</h2>
-      <p class="rv">An embossed cobalt tin with gold trim that keeps every cookie crisp, then stays on the shelf long after the last crumb is gone.</p>
-      <a class="btn disp rv" href="#hero">Explore tin</a>
+      <h2 class="disp rv">Hecha para<br>lucirse. No solo<br>para comer.</h2>
+      <p class="rv">Una lata azul cobalto con relieve y bordes dorados que mantiene cada galleta crocante, y que se queda en tu repisa mucho después de la última miga.</p>
+      <a class="btn disp rv" href="#tienda">Comprar la lata</a>
+    </div>
+  </section>
+
+  <!-- ================= TIENDA ================= -->
+  <section id="tienda" aria-labelledby="shopTitle">
+    <div class="shop-inner">
+      <header class="shop-head">
+        <div>
+          <h2 class="disp" id="shopTitle">Nuestra colección</h2>
+          <p>Elige tus galletas y su presentación. Las preparamos al momento y te las llevamos, o las recoges en tienda.</p>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Categorías"></div>
+      </header>
+      <div class="grid" id="grid" aria-live="polite"></div>
     </div>
   </section>
 </main>
 
+<!-- ================= INFORMACIÓN DE LA TIENDA ================= -->
+<footer class="site-foot" id="contacto">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a class="logo" href="#hero" aria-label="San Carlos, volver arriba">San Carlos
+        <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C60 3 120 2 198 6 C140 5 70 7 6 13 Z" fill="#fff"/></svg>
+      </a>
+      <p>Galletas de mantequilla horneadas en pequeños lotes y servidas en nuestra lata azul cobalto.</p>
+    </div>
+    <div class="foot-col"><h3 class="disp">Visítanos</h3><ul id="footVisit"><li>Cargando…</li></ul></div>
+    <div class="foot-col"><h3 class="disp">Contacto</h3><ul id="footContact"><li>Cargando…</li></ul></div>
+    <div class="foot-col"><h3 class="disp">Delivery y pagos</h3><div id="footDelivery"></div></div>
+  </div>
+  <div class="foot-bottom"><span>© <span id="footYear">2026</span> <span id="footName">San Carlos Cookies</span></span><span>Precios en soles (S/), incluyen IGV.</span></div>
+</footer>
+
+<!-- ================= CARRITO / CHECKOUT ================= -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-scrim" data-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <button type="button" class="back" id="drawerBack" aria-label="Volver al carrito" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <h2 class="disp" id="drawerTitle">Tu carrito</h2>
+      <span class="count-pill" id="drawerCount" hidden></span>
+      <button type="button" class="close" data-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody" data-lenis-prevent></div>
+    <div class="drawer-foot" id="drawerFoot" hidden></div>
+  </aside>
+</div>
+
+<!-- ================= WHATSAPP ================= -->
+<div class="wa-float" id="waFloat" hidden>
+  <a class="wa-btn" id="waFloatBtn" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"></a>
+  <span class="wa-tip" id="waTip" aria-hidden="true">¿Necesitas ayuda? Escríbenos</span>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js" defer></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -402,8 +475,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 let lenis = null;
 if (!RM && window.Lenis) {
   lenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  window.__lenis = lenis;
 }
-$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+$$('a[href^="#"]').forEach(a => (a.dataset.bound = '1', a).addEventListener('click', e => {
   const target = document.querySelector(a.getAttribute('href'));
   if (!target) return;
   e.preventDefault();
@@ -411,16 +485,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   else target.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
 }));
 
-/* ---------------- UI states ---------------- */
-let qty = 2;
-const qtyEl = $('#qty');
-$('#minus').addEventListener('click', () => { qty = Math.max(1, qty - 1); qtyEl.textContent = qty; });
-$('#plus').addEventListener('click', () => { qty = Math.min(9, qty + 1); qtyEl.textContent = qty; });
-const chips = $$('.chip');
-chips.forEach(c => c.addEventListener('click', () => {
-  chips.forEach(o => { o.classList.remove('active', 'white'); o.setAttribute('aria-pressed', 'false'); });
-  c.classList.add('active'); c.setAttribute('aria-pressed', 'true');
-}));
+/* ---------------- UI states (size chips, quantity and "Comprar" are driven by js/store.js) ---------------- */
 const thumbs = $$('.thumb');
 thumbs.forEach(t => t.addEventListener('click', () => {
   thumbs.forEach(o => { o.classList.remove('active'); o.setAttribute('aria-pressed', 'false'); });
@@ -498,7 +563,8 @@ function targetPose() {
   const k = easeInOutCubic(clamp((u - .04) / .68));
   const p = {};
   for (const key of KEYS) p[key] = lerp(anchors[i][key], anchors[i + 1][key], k);
-  if (y > tops[3]) p.y -= (y - tops[3]) / innerHeight;
+  // past section 4 the tin scrolls away with the page (a bit faster, so no sliver is left over the catalog)
+  if (y > tops[3]) p.y -= 1.35 * (y - tops[3]) / innerHeight;
   return p;
 }
 const shown = targetPose();
@@ -509,6 +575,7 @@ function applyPose(p, riseOffset) {
   place.position.set((p.x - .5) * vw, -((p.y + riseOffset) - .5) * vh, 0);
   place.scale.setScalar(p.h * vh / modelH);
   place.rotation.set(THREE.MathUtils.degToRad(p.pitch), 0, THREE.MathUtils.degToRad(p.roll));
+  place.visible = p.y + riseOffset > -0.75;
 }
 
 /* ---------------- Turntable ---------------- */

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# Replace with your production domain:
+Sitemap: https://TU-DOMINIO/sitemap.xml
