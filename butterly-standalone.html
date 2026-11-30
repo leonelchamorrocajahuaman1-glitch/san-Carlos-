@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Butterly — Butter Cookies</title>
-<meta name="description" content="Butterly butter cookies: golden, buttery and slow baked in small batches, in an embossed cobalt tin.">
+<title>San Carlos — Butter Cookies</title>
+<meta name="description" content="San Carlos butter cookies: golden, buttery and slow baked in small batches, in an embossed cobalt tin.">
 <script>
   (function () {
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,7 +76,7 @@ html.intro #hero.stagefade { opacity: 0; filter: blur(24px); }
 }
 .logo {
   position: relative; font-family: "Kaushan Script", cursive; font-size: calc(50 * var(--u)); line-height: 1;
-  color: #fff; padding-bottom: calc(6 * var(--u)); display: inline-block;
+  color: #fff; padding-bottom: calc(6 * var(--u)); display: inline-block; white-space: nowrap;
 }
 .logo svg { position: absolute; left: 4%; width: 96%; height: calc(14 * var(--u)); top: 100%; display: block; }
 .nav-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: calc(10 * var(--u)); }
@@ -213,7 +213,7 @@ html.intro .fadeui, html.intro .ck, html.intro .price, html.intro .stepper { opa
 @media (max-width: 819.98px), (max-aspect-ratio: 4/5) {
   section { min-height: 560px; }
   .nav { top: calc(18 * var(--u)); height: calc(36 * var(--u)); padding: 0 calc(16 * var(--u)); }
-  .logo { font-size: calc(24 * var(--u)); padding-bottom: calc(3 * var(--u)); }
+  .logo { font-size: calc(19 * var(--u)); padding-bottom: calc(3 * var(--u)); }
   .logo svg { height: calc(7 * var(--u)); }
   .nav-mid { gap: calc(5 * var(--u)); }
   .pill { height: calc(30 * var(--u)); padding: 0 calc(10 * var(--u)); }
@@ -271,9 +271,9 @@ html.intro .fadeui, html.intro .ck, html.intro .price, html.intro .stepper { opa
 
 <main>
   <!-- ================= HERO ================= -->
-  <section id="hero" class="stagefade" aria-label="Butterly butter cookies">
+  <section id="hero" class="stagefade" aria-label="San Carlos butter cookies">
     <nav class="nav fadeui" aria-label="Main">
-      <a class="logo" href="#hero" aria-label="Butterly home">Butterly
+      <a class="logo" href="#hero" aria-label="San Carlos home">San Carlos
         <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C60 3 120 2 198 6 C140 5 70 7 6 13 Z" fill="#fff"/></svg>
       </a>
       <div class="nav-mid">
@@ -337,12 +337,12 @@ html.intro .fadeui, html.intro .ck, html.intro .price, html.intro .stepper { opa
     <div class="ribbon" aria-hidden="true">
       <svg viewBox="0 0 1440 260" preserveAspectRatio="none">
         <path id="rpath" d="M-260 70 C 120 30, 380 210, 760 190 S 1300 40, 1700 70" fill="none" stroke="#F4EFE4" stroke-width="150"/>
-        <text id="rtext" dy="29"><textPath id="rtp" href="#rpath" startOffset="0">share anywhere with Butterly — share anywhere with Butterly — share anywhere with Butterly — share anywhere with Butterly — share anywhere with Butterly — </textPath></text>
+        <text id="rtext" dy="29"><textPath id="rtp" href="#rpath" startOffset="0">share anywhere with San Carlos — share anywhere with San Carlos — share anywhere with San Carlos — share anywhere with San Carlos — share anywhere with San Carlos — </textPath></text>
       </svg>
     </div>
     <div class="copy">
       <h2 class="disp rv">Discover the<br>crunch in<br>every bite.</h2>
-      <p class="rv">Golden, buttery and slow baked in small batches. Butterly cookies bring a little more joy to your day. Share them, gift them, or keep them all to yourself.</p>
+      <p class="rv">Golden, buttery and slow baked in small batches. San Carlos cookies bring a little more joy to your day. Share them, gift them, or keep them all to yourself.</p>
       <a class="btn disp rv" href="#s3">Discover</a>
     </div>
   </section>
@@ -563,8 +563,12 @@ function labelTexture() {
   const grd = g.createLinearGradient(0, 0, 0, 400); grd.addColorStop(0, '#F3EDE0'); grd.addColorStop(1, '#E9E1D0');
   g.fillStyle = grd; g.fillRect(0, 0, 1024, 400);
   g.save(); g.translate(512, 186); g.rotate(-0.06);
-  g.fillStyle = '#1A3FA8'; g.font = '170px "Kaushan Script"'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('Butterly', 0, 0); g.restore();
+  // Fit the wordmark inside the label (feathered edges excluded)
+  let fs = 170; g.font = `${fs}px "Kaushan Script"`;
+  const tw = g.measureText('San Carlos').width;
+  if (tw > 840) { fs = Math.floor(fs * 840 / tw); g.font = `${fs}px "Kaushan Script"`; }
+  g.fillStyle = '#1A3FA8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('San Carlos', 0, 0); g.restore();
   g.fillStyle = '#1A3FA8'; g.beginPath(); g.moveTo(250, 300);
   g.bezierCurveTo(420, 262, 640, 256, 800, 262);
   g.bezierCurveTo(640, 266, 430, 276, 262, 316); g.closePath(); g.fill();
