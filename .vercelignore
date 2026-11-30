@@ -1,5 +1,6 @@
 supabase/
-tools/
+tools/*
+!tools/write-config.mjs
 butterly-standalone.html
 .env*
 README.md
