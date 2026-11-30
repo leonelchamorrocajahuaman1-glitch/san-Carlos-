@@ -476,6 +476,7 @@
       state.cart = []; saveCart();
       state.view = 'done';
       renderDone(data, lines, val('full_name'));
+      try { if (window.SCAI) window.SCAI.orderPlaced(data.code); } catch (_) {}
       refresh();
     } catch (e) {
       fail(SC.errorMessage(e));
@@ -663,6 +664,36 @@
       .subscribe();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   }
+
+  /* ------------------------------------------------------------------ bridge for San Carlos AI (js/ai.js)
+     The assistant can only touch the visitor's own cart through these calls; every one is validated
+     against the live catalog and stock here, and placing an order still requires the checkout form. */
+  window.SCStore = {
+    ready: () => state.loaded,
+    cart: () => state.cart.map(x => ({ variant_id: x.v, quantity: x.q })),
+    variant(id) {
+      const v = state.variants.get(id);
+      return v ? { id: v.id, product: v.product.name, slug: v.product.slug, label: v.label, price: v.price, stock: v.stock, image: imgUrl(v.product) } : null;
+    },
+    add: (variantId, qty) => addToCart(variantId, Math.max(1, Math.min(99, parseInt(qty, 10) || 1))),
+    setQuantity(variantId, qty) {
+      const v = state.variants.get(variantId);
+      if (!v) return { ok: false };
+      const q = Math.max(0, Math.min(99, v.stock, parseInt(qty, 10) || 0));
+      state.cart = state.cart.filter(x => x.v !== variantId);
+      if (q > 0) state.cart.push({ v: variantId, q });
+      saveCart(); updateBadge(true);
+      if ($('#drawer').classList.contains('open') && state.view === 'cart') renderDrawer();
+      return { ok: true, quantity: q };
+    },
+    open(view) {
+      if (view === 'checkout' && !state.cart.length) view = 'cart';
+      openDrawer(view === 'checkout' ? 'checkout' : 'cart');
+    },
+    // WhatsApp link with the number configured in the panel (null when there is none)
+    whatsapp(text) { const s = state.settings || {}; return SC.waLink(s.whatsapp_number, text); },
+    money
+  };
 
   let booted = false;
   async function boot() {

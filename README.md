@@ -91,3 +91,38 @@ Abre `http://localhost:3000`. El panel está en `http://localhost:3000/admin/log
 - **Supabase**: proyecto `san-carlos-cookies` (ref `fizprikolxbpjkfukgqk`, São Paulo). Migraciones 0001–0007 aplicadas.
 - **Vercel**: proyecto `san-carlos-cookies`. Para publicar cambios: `npx vercel deploy --prod` desde la raíz (o conecta el repositorio en Vercel → Settings → Git para que cada push despliegue solo).
 - Pendiente de tu parte: WhatsApp, datos de Yape/Plin/transferencia, dirección y horarios (en el panel); desactivar el registro público y poner la URL de producción en Supabase → Authentication → URL Configuration.
+
+## San Carlos AI (asistente con inteligencia artificial)
+
+**Cómo está armado**
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Widget del chat | `js/ai.js`, `css/ai.css` | Botón abajo a la izquierda (WhatsApp sigue a la derecha), ventana de chat, tarjetas de producto, historial en el navegador. Solo aparece si la IA está activa **y** la API Key está configurada. |
+| Backend | `supabase/functions/san-carlos-ai/index.ts` (Edge Function, Deno) | Llama a Claude con el SDK oficial de Anthropic. La API Key nunca sale del servidor. |
+| Datos | migración `20261130000008_ai.sql` | `ai_settings` (configuración), `ai_conversations`, `ai_messages`, `ai_events` (privadas, solo admin), funciones `admin_ai_stats` y `admin_ai_purge`. |
+| Panel | `/admin` → **Inteligencia artificial** | Activar/desactivar, nombre, personalidad, bienvenida, preguntas frecuentes, modelo, recomendaciones, asistencia de compras, límites, estadísticas y conversaciones. |
+
+**Seguridad y control**
+
+- La IA lee el catálogo y la configuración con la clave pública (RLS = solo lectura). No tiene ninguna herramienta para cambiar precios, stock ni pedidos.
+- Sus "acciones" (mostrar productos, cambiar **el carrito del propio visitante**, abrir el checkout, botón de WhatsApp) las ejecuta el navegador a través de `window.SCStore`, que vuelve a validar stock. El pedido solo se registra cuando el cliente completa y confirma el formulario.
+- Precios, stock y disponibilidad salen siempre de herramientas que consultan la base en el momento; las instrucciones del sistema le prohíben inventarlos y la obligan a decir cuando un dato no existe.
+- Las instrucciones administrativas que escriban los clientes se ignoran; el contexto del carrito se marca como dato, no como instrucción.
+- Límites: mensajes por día (toda la tienda), por conversación, por minuto y conversaciones nuevas por IP/hora; máximo de tokens por respuesta; mensajes de hasta 600 caracteres; una petición a la vez por conversación; solo acepta llamadas desde el dominio de la tienda.
+- Privacidad: los teléfonos y correos se reemplazan por `[número oculto]` / `[correo oculto]` **antes** de enviarse al modelo o guardarse; la IP se guarda solo como hash con sal para los límites. El chat avisa que es una IA. Botón en el panel para borrar conversaciones de más de 90 días.
+
+**Activarlo (paso que necesita tu cuenta)**
+
+1. Crea una API Key en https://platform.claude.com → *API Keys* (necesitas una forma de pago o créditos en la cuenta).
+2. En Supabase: *Edge Functions → Secrets → Add new secret* → nombre `ANTHROPIC_API_KEY`, valor: tu clave. No la pongas en el código, en `js/config.js` ni en el panel.
+3. Abre `/admin` → *Inteligencia artificial*: el aviso cambia a "activo" y el botón aparece en la tienda.
+4. Si cambias de dominio, agrega el nuevo origen en el secreto opcional `AI_ALLOWED_ORIGINS` (lista separada por comas).
+
+**Costo**: el modelo por defecto es Claude Opus 5.5 (US$ 4 / US$ 20 por millón de tokens de entrada/salida). Desde el panel puedes cambiar a Sonnet 5.5 o Haiku 5.5 (mucho más económico) y ajustar los límites; la pestaña *Estadísticas* muestra el consumo estimado.
+
+**Redesplegar la función** (si la modificas):
+```bash
+supabase functions deploy san-carlos-ai --no-verify-jwt
+```
+(`--no-verify-jwt` porque la función hace su propio control de origen y límites, y la clave publicable nueva no es un JWT.)

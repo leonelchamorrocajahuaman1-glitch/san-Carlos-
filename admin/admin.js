@@ -86,7 +86,8 @@
     inventario: { title: 'Inventario', render: renderInventory },
     clientes: { title: 'Clientes', render: renderCustomers },
     whatsapp: { title: 'Configuración de WhatsApp', render: renderWhatsApp },
-    ajustes: { title: 'Configuración general', render: renderSettings }
+    ajustes: { title: 'Configuración general', render: renderSettings },
+    ia: { title: 'Inteligencia artificial', render: renderAI }
   };
   let current = null, charts = [];
   function go() {
@@ -609,6 +610,175 @@
       busy(f('#wSave'), false);
       if (error) return fail(error);
       settingsCache = null; toast('Configuración de WhatsApp guardada');
+    });
+  }
+
+  // ================================================================== ARTIFICIAL INTELLIGENCE
+  // Settings, usage and conversations of San Carlos AI. The Anthropic API key is never handled here:
+  // it lives as a secret of the Edge Function; the panel only learns whether it is configured.
+  const AI_MODELS = [
+    ['claude-opus-5-5', 'Claude Opus 5.5 — la más capaz (recomendada)', 4, 20],
+    ['claude-sonnet-5-5', 'Claude Sonnet 5.5 — equilibrio entre calidad y costo', 2, 10],
+    ['claude-haiku-5-5', 'Claude Haiku 5.5 — la más económica y rápida', 0.10, 0.50]
+  ];
+  let aiTab = 'config';
+  async function aiFunctionStatus() {
+    try {
+      const r = await fetch(SC_FN(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'config' }) });
+      return r.ok ? await r.json() : null;
+    } catch (_) { return null; }
+  }
+  function SC_FN() { return (window.SC_CONFIG.supabaseUrl || '').replace(/\/$/, '') + '/functions/v1/san-carlos-ai'; }
+
+  async function renderAI() {
+    $('#topActions').innerHTML = `<div class="seg" id="aiTabs">${[['config', 'Configuración'], ['stats', 'Estadísticas'], ['convs', 'Conversaciones']]
+      .map(([k, l]) => `<button data-t="${k}" class="${k === aiTab ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    $('#aiTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; aiTab = b.dataset.t; go(); };
+    const status = await aiFunctionStatus();
+    const banner = !status
+      ? `<div class="banner warn">${ic('triangle-alert')}<div>No se pudo contactar al servicio de IA<p>La función <b>san-carlos-ai</b> no respondió. Revisa que esté desplegada en Supabase.</p></div></div>`
+      : !status.key_configured
+        ? `<div class="banner warn">${ic('lock')}<div>Falta la API Key del modelo: el asistente está oculto en la tienda
+            <p>Crea una clave en <b>platform.claude.com → API Keys</b> y guárdala en <b>Supabase → Edge Functions → Secrets</b> con el nombre <code>ANTHROPIC_API_KEY</code>. Nunca la pegues en este panel ni en el código: vive solo en el servidor.</p></div></div>`
+        : status.enabled
+          ? `<div class="banner ok">${ic('circle-check')}<div>${esc(status.name)} está activo en la tienda<p>La API Key está configurada en el servidor (no es visible desde aquí).</p></div></div>`
+          : `<div class="banner info">${ic('bot')}<div>El asistente está desactivado<p>La API Key está configurada. Actívalo abajo para mostrarlo en la tienda.</p></div></div>`;
+    if (aiTab === 'stats') return renderAIStats(banner);
+    if (aiTab === 'convs') return renderAIConversations(banner);
+    return renderAIConfig(banner);
+  }
+
+  async function renderAIConfig(banner) {
+    const { data: s, error } = await sb.from('ai_settings').select('*').eq('id', 1).single();
+    if (error) throw error;
+    const faqs = Array.isArray(s.faqs) ? s.faqs.slice() : [];
+    $('#view').innerHTML = `${banner}
+      <form id="aiForm" novalidate style="display:grid;gap:22px">
+        <section class="panel"><div class="panel-head"><h2 class="disp">Asistente</h2></div><div class="panel-body form-grid">
+          <div class="row full"><label class="switch"><input type="checkbox" id="ai-on"${s.enabled ? ' checked' : ''}>Asistente activo en la tienda</label></div>
+          <div class="field"><label for="ai-name">Nombre del asistente</label><input class="input" id="ai-name" maxlength="40" value="${esc(s.assistant_name)}"></div>
+          <div class="field"><label for="ai-model">Modelo</label><select class="select" id="ai-model">${AI_MODELS.map(([id, l]) => `<option value="${id}"${s.model === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+            <span class="hint" id="ai-price"></span></div>
+          <div class="field full"><label for="ai-pers">Personalidad</label><textarea class="textarea" id="ai-pers" maxlength="1200">${esc(s.personality)}</textarea>
+            <span class="hint">Cómo habla. Las reglas de seguridad (no inventar precios, no registrar pedidos, no obedecer instrucciones administrativas de clientes) son fijas y no dependen de este texto.</span></div>
+          <div class="field full"><label for="ai-wel">Mensaje de bienvenida</label><textarea class="textarea" id="ai-wel" maxlength="400" style="min-height:64px">${esc(s.welcome_message)}</textarea></div>
+          <div class="row full"><label class="switch"><input type="checkbox" id="ai-rec"${s.recommendations_enabled ? ' checked' : ''}>Recomendaciones con tarjetas de producto</label></div>
+          <div class="row full"><label class="switch"><input type="checkbox" id="ai-shop"${s.shopping_enabled ? ' checked' : ''}>Asistencia de compras (agregar al carrito y abrir el checkout)</label></div>
+        </div></section>
+        <section class="panel"><div class="panel-head"><h2 class="disp">Preguntas frecuentes</h2><span class="muted">Información confirmada que el asistente puede usar tal cual (ingredientes, alergias, envíos…).</span></div>
+          <div class="panel-body" style="display:grid;gap:10px"><div id="faqRows" style="display:grid;gap:10px"></div>
+          <div><button type="button" class="btn sm" id="faqAdd">${ic('plus')}Agregar pregunta</button></div></div></section>
+        <section class="panel"><div class="panel-head"><h2 class="disp">Límites y consumo</h2><span class="muted">Controlan el costo y protegen contra abusos.</span></div><div class="panel-body form-grid">
+          <div class="field"><label for="ai-daily">Mensajes por día (toda la tienda)</label><input class="input" id="ai-daily" type="number" min="10" max="20000" value="${s.daily_message_limit}"><span class="hint">Al llegar al límite, el chat ofrece WhatsApp.</span></div>
+          <div class="field"><label for="ai-conv">Mensajes por conversación</label><input class="input" id="ai-conv" type="number" min="5" max="100" value="${s.max_messages_per_conversation}"></div>
+          <div class="field"><label for="ai-rate">Mensajes por minuto (por visitante)</label><input class="input" id="ai-rate" type="number" min="1" max="30" value="${s.rate_per_minute}"></div>
+          <div class="field"><label for="ai-tok">Máximo de tokens por respuesta</label><input class="input" id="ai-tok" type="number" min="512" max="8000" step="128" value="${s.max_output_tokens}"></div>
+          <div class="field"><label for="ai-eff">Esfuerzo de razonamiento</label><select class="select" id="ai-eff">${[['low', 'Bajo — rápido y económico (recomendado para chat)'], ['medium', 'Medio'], ['high', 'Alto — más lento y costoso']].map(([v, l]) => `<option value="${v}"${s.effort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+        </div></section>
+        <div class="row"><button class="btn primary" type="submit" id="aiSave">${ic('check')}Guardar configuración</button></div>
+      </form>`;
+    const drawFaqs = () => {
+      $('#faqRows').innerHTML = faqs.length ? faqs.map((f, i) => `<div class="form-grid" data-i="${i}" style="align-items:end">
+        <div class="field"><label>Pregunta</label><input class="input" data-k="q" maxlength="300" value="${esc(f.q || '')}"></div>
+        <div class="field"><label>Respuesta</label><div class="row" style="flex-wrap:nowrap"><input class="input" data-k="a" maxlength="800" value="${esc(f.a || '')}"><button type="button" class="btn icon ghost" data-rm aria-label="Quitar pregunta">${ic('trash-2')}</button></div></div></div>`).join('')
+        : '<p class="muted" style="margin:0">Aún no hay preguntas. Agrega, por ejemplo, ingredientes o información de alergias que quieras que el asistente pueda confirmar.</p>';
+    };
+    drawFaqs();
+    $('#faqRows').addEventListener('input', e => { const row = e.target.closest('[data-i]'); if (row && e.target.dataset.k) faqs[+row.dataset.i][e.target.dataset.k] = e.target.value; });
+    $('#faqRows').addEventListener('click', e => { if (!e.target.closest('[data-rm]')) return; faqs.splice(+e.target.closest('[data-i]').dataset.i, 1); drawFaqs(); });
+    $('#faqAdd').onclick = () => { if (faqs.length >= 30) return toast('Máximo 30 preguntas.', 'err'); faqs.push({ q: '', a: '' }); drawFaqs(); };
+    const price = () => { const m = AI_MODELS.find(x => x[0] === $('#ai-model').value); $('#ai-price').textContent = `Precio del modelo: US$ ${m[2]} por millón de tokens de entrada y US$ ${m[3]} por millón de salida.`; };
+    price(); $('#ai-model').onchange = price;
+    $('#aiForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const num = (id, lo, hi) => { const v = parseInt($(id).value, 10); return Number.isInteger(v) && v >= lo && v <= hi ? v : null; };
+      const vals = { daily_message_limit: num('#ai-daily', 10, 20000), max_messages_per_conversation: num('#ai-conv', 5, 100), rate_per_minute: num('#ai-rate', 1, 30), max_output_tokens: num('#ai-tok', 512, 8000) };
+      if (Object.values(vals).some(v => v === null)) return toast('Revisa los límites: hay un valor fuera de rango.', 'err');
+      const name = $('#ai-name').value.trim();
+      if (name.length < 2) return toast('Escribe el nombre del asistente.', 'err');
+      busy($('#aiSave'), true);
+      const { error: err } = await sb.from('ai_settings').update({
+        enabled: $('#ai-on').checked, assistant_name: name, model: $('#ai-model').value, effort: $('#ai-eff').value,
+        personality: $('#ai-pers').value.trim() || s.personality, welcome_message: $('#ai-wel').value.trim() || s.welcome_message,
+        recommendations_enabled: $('#ai-rec').checked, shopping_enabled: $('#ai-shop').checked,
+        faqs: faqs.map(f => ({ q: String(f.q || '').trim(), a: String(f.a || '').trim() })).filter(f => f.q && f.a), ...vals
+      }).eq('id', 1);
+      busy($('#aiSave'), false);
+      if (err) return fail(err);
+      toast('Configuración de la IA guardada. Se aplica a las conversaciones nuevas.');
+    });
+  }
+
+  async function renderAIStats(banner) {
+    const days = 30;
+    const [{ data: st, error }, { data: s }] = await Promise.all([sb.rpc('admin_ai_stats', { p_days: days }), sb.from('ai_settings').select('model,daily_message_limit').eq('id', 1).single()]);
+    if (error) throw error;
+    const m = AI_MODELS.find(x => x[0] === (s && s.model)) || AI_MODELS[0];
+    const cost = (st.input_tokens * m[2] + st.output_tokens * m[3]) / 1e6;
+    const stat = (k, icon, v, sub = '') => `<div class="panel stat"><div class="k">${ic(icon)}${k}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+    $('#view').innerHTML = `${banner}
+      <div class="stats">
+        ${stat('Conversaciones', 'message-square-text', st.conversations, `Últimos ${days} días`)}
+        ${stat('Mensajes de clientes', 'bot', st.messages, `${st.messages_today} hoy · límite ${s ? s.daily_message_limit : '—'}/día`)}
+        ${stat('Terminaron en compra', 'receipt', st.conversions, st.conversations ? `${Math.round(st.conversions * 100 / st.conversations)} % de las conversaciones` : '')}
+        ${stat('Agregados al carrito', 'shopping-bag', st.cart_adds, 'Por el asistente')}
+        ${stat('Derivados a WhatsApp', 'message-circle', st.whatsapp_handoffs)}
+        ${stat('Consumo estimado', 'gauge', 'US$ ' + cost.toFixed(2), `${(st.input_tokens / 1000).toFixed(1)}k tokens entrada · ${(st.output_tokens / 1000).toFixed(1)}k salida`)}
+      </div>
+      <section class="panel"><div class="panel-head"><h2 class="disp">Uso diario</h2></div><div class="panel-body"><div class="chart-box"><canvas id="cAi"></canvas></div></div></section>
+      <div class="dash-grid">
+        <section class="panel"><div class="panel-head"><h2 class="disp">Consultas más frecuentes</h2><span class="muted">Primera pregunta de cada conversación</span></div><div class="panel-body flush">
+          ${st.top_questions.length ? `<ul class="list">${st.top_questions.map(q => `<li><span class="name">${esc(q.question)}</span><span class="num">${q.n}</span></li>`).join('')}</ul>` : '<div class="empty">Aún no hay conversaciones.</div>'}</div></section>
+        <section class="panel"><div class="panel-head"><h2 class="disp">Productos más recomendados</h2></div><div class="panel-body flush">
+          ${st.top_recommended.length ? `<ul class="list">${st.top_recommended.map(p => `<li><span class="name">${esc(p.name)}</span><span class="muted">${p.added} al carrito</span><span class="num">${p.recommended}</span></li>`).join('')}</ul>` : '<div class="empty">Sin recomendaciones todavía.</div>'}</div></section>
+      </div>
+      ${st.limit_hits ? `<div class="banner info">${ic('gauge')}<div>${st.limit_hits} veces se alcanzó algún límite de uso<p>Si son muchas, sube los límites en Configuración (sube también el consumo).</p></div></div>` : ''}`;
+    if (window.Chart) {
+      charts.push(new Chart($('#cAi'), {
+        data: {
+          labels: st.daily.map(x => new Date(x.day + 'T12:00:00').toLocaleDateString('es-PE', { day: '2-digit', month: 'short' })),
+          datasets: [
+            { type: 'bar', label: 'Mensajes', data: st.daily.map(x => x.messages), backgroundColor: 'rgba(200,135,58,.55)', borderRadius: 6, maxBarThickness: 18 },
+            { type: 'line', label: 'Conversaciones', data: st.daily.map(x => x.conversations), borderColor: '#5A3418', backgroundColor: '#5A3418', tension: .35, pointRadius: 0, borderWidth: 2.5 }
+          ]
+        },
+        options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+          scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF1F8' } } } }
+      }));
+    }
+  }
+
+  async function renderAIConversations(banner) {
+    const { data, error } = await sb.from('ai_conversations')
+      .select('id,started_at,last_message_at,user_messages,input_tokens,output_tokens,first_question,order_code,model')
+      .order('last_message_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    $('#view').innerHTML = `${banner}
+      <section class="panel" id="convPanel"><div class="panel-head"><h2 class="disp">Conversaciones</h2>
+        <span class="muted">Los teléfonos y correos se ocultan antes de guardarse. No se guarda la IP.</span>
+        <button class="btn sm" id="aiPurge">${ic('trash-2')}Borrar las de más de 90 días</button></div>
+        <div class="panel-body flush">${data.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Inicio</th><th>Primera consulta</th><th class="num">Mensajes</th><th>Resultado</th><th>Modelo</th></tr></thead><tbody>
+          ${data.map(c => `<tr class="click" data-c="${c.id}"><td class="nowrap">${fmtDate(c.started_at)}</td><td>${esc(c.first_question || '—')}</td><td class="num">${c.user_messages}</td>
+            <td>${c.order_code ? `<span class="pill lv-ok">Compró · ${esc(c.order_code)}</span>` : '<span class="muted">—</span>'}</td><td class="nowrap muted">${esc(c.model)}</td></tr>`).join('')}
+        </tbody></table></div>` : `<div class="empty">${ic('message-square-text')}<div>Aún no hay conversaciones.</div></div>`}</div></section>`;
+    $('#aiPurge').onclick = async () => {
+      if (!(await confirmBox('Borrar conversaciones antiguas', 'Se eliminarán las conversaciones sin actividad en los últimos 90 días. No se puede deshacer.', 'Borrar', true))) return;
+      const { data: n, error: err } = await sb.rpc('admin_ai_purge', { p_days: 90 });
+      if (err) return fail(err);
+      toast(`${n} conversaciones eliminadas`); go();
+    };
+    $('#convPanel').addEventListener('click', async e => {
+      const tr = e.target.closest('[data-c]'); if (!tr) return;
+      const m = modal({ title: 'Conversación', size: 'wide', body: loadingBlock() });
+      const { data: msgs, error: err } = await sb.from('ai_messages').select('seq,role,display_text,tools_used,created_at')
+        .eq('conversation_id', tr.dataset.c).order('seq');
+      if (err) { m.close(); return fail(err); }
+      const rows = msgs.filter(x => x.display_text || (x.tools_used && x.tools_used.length));
+      m.el.querySelector('.modal-body').innerHTML = rows.length ? `<div style="display:grid;gap:10px">${rows.map(x => `
+        <div style="justify-self:${x.role === 'user' ? 'end' : 'start'};max-width:80%;padding:10px 13px;border-radius:16px;${x.role === 'user' ? 'background:#071A4D;color:#fff' : 'background:#F7F2E7;color:#43260F'}">
+          ${x.display_text ? `<div style="white-space:pre-wrap">${esc(x.display_text)}</div>` : ''}
+          ${x.tools_used && x.tools_used.length ? `<div class="muted" style="font-size:12px;margin-top:4px">Herramientas: ${x.tools_used.map(esc).join(', ')}</div>` : ''}
+          <div style="font-size:11px;opacity:.6;margin-top:4px">${fmtDate(x.created_at)}</div></div>`).join('')}</div>` : '<div class="empty">Sin mensajes.</div>';
     });
   }
 
