@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>San Carlos — Butter Cookies</title>
+<title>San Carlos Cookies</title>
 <meta name="description" content="San Carlos butter cookies: golden, buttery and slow baked in small batches, in an embossed cobalt tin.">
 <link rel="preload" href="assets/fonts/SourGummy-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/butterly-tin.glb" as="fetch" type="model/gltf-binary" crossorigin>
@@ -535,7 +535,7 @@ handle.addEventListener('keydown', e => {
 /* ---------------- Load model ---------------- */
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
-loader.load(GLB_URL, gltf => {
+function onModel(gltf) {
   model = gltf.scene;
   model.traverse(o => {
     if (o.isMesh) {
@@ -555,7 +555,18 @@ loader.load(GLB_URL, gltf => {
   place.visible = true;
   startIntro();
   document.fonts.load('170px "Kaushan Script"').then(addLabel).catch(addLabel);
-}, undefined, err => { console.error('GLB failed to load', err); startIntro(); });
+}
+const onModelError = err => { console.error('GLB failed to load', err); startIntro(); };
+if (window.BUTTERLY_GLB_B64) {
+  // Embedded model (standalone build): decode in place, no network request needed.
+  try {
+    const bin = atob(window.BUTTERLY_GLB_B64), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    loader.parse(buf.buffer, '', onModel, onModelError);
+  } catch (e) { onModelError(e); }
+} else {
+  loader.load(GLB_URL, onModel, undefined, onModelError);
+}
 
 /* ---------------- Clean wordmark decal ---------------- */
 function labelTexture() {
