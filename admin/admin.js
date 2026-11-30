@@ -13,7 +13,8 @@
   const fmtDay = d => new Date(d).toLocaleDateString('es-PE', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' });
   const statusPill = s => `<span class="pill st-${s}">${SC.statusLabel(s)}</span>`;
   const slugify = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
-  const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const debounce =(fn, ms = 300) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
   const custPhoneForWa = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 9 && d[0] === '9' ? '51' + d : d; };
 
   // ------------------------------------------------------------------ icons
@@ -131,10 +132,10 @@
         <p>${[waMissing ? 'Falta el <a href="#whatsapp">número de WhatsApp</a>: los botones de WhatsApp están ocultos en la tienda.' : '',
               payPending.length ? `Faltan datos de pago para ${payPending.map(SC.paymentLabel).join(', ')}: aparecen como «Pendiente de configuración» en el checkout (<a href="#ajustes">completar</a>).` : ''].filter(Boolean).join(' ')}</p></div></div>` : ''}
       <div class="stats">
-        ${stat('Ventas totales', 'trending-up', money(d.sales_total), `${d.orders_total - (d.orders_cancelled || 0)} pedidos válidos`, 'hero')}
-        ${stat('Ventas de hoy', 'clock', money(d.sales_today), `${d.orders_today} pedidos hoy`)}
+        ${stat('Ventas totales', 'trending-up', money(d.sales_total), plural(d.orders_total - (d.orders_cancelled || 0), 'pedido válido', 'pedidos válidos'), 'hero')}
+        ${stat('Ventas de hoy', 'clock', money(d.sales_today), plural(d.orders_today, 'pedido hoy', 'pedidos hoy'))}
         ${stat('Ventas del mes', 'calendar', money(d.sales_month), `Ticket promedio ${money(d.avg_ticket)}`)}
-        ${stat('Pedidos', 'receipt', d.orders_total, `${d.orders_cancelled || 0} cancelados`)}
+        ${stat('Pedidos', 'receipt', d.orders_total, plural(d.orders_cancelled || 0, 'cancelado', 'cancelados'))}
         ${stat('Pendientes', 'clock', d.orders_pending, `${d.orders_in_progress} en proceso`)}
         ${stat('Completados', 'circle-check', d.orders_completed, 'Entregados')}
         ${stat('Clientes', 'users', d.customers_total)}
@@ -161,7 +162,8 @@
         </div>
       </div>`;
     $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dashDays = +b.dataset.d; go(); });
-    $('#view').addEventListener('click', e => { const tr = e.target.closest('[data-order]'); if (tr) openOrder(tr.dataset.order); });
+    // bind on this section's own blocks: #view outlives the route, a listener on it would leak into other sections
+    $$('#view .dash-grid').forEach(el => el.addEventListener('click', e => { const tr = e.target.closest('[data-order]'); if (tr) openOrder(tr.dataset.order); }));
 
     if (window.Chart) {
       Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif';

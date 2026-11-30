@@ -420,7 +420,7 @@ begin
          where pv.is_active and pv.stock <= pv.low_stock_threshold
          order by pv.stock limit 8) x), '[]'::jsonb),
     'daily', coalesce((
-      select jsonb_agg(jsonb_build_object('day', d.day, 'sales', coalesce(t.sales, 0), 'orders', coalesce(t.orders, 0)) order by d.day)
+      select jsonb_agg(jsonb_build_object('day', d.day::date, 'sales', coalesce(t.sales, 0), 'orders', coalesce(t.orders, 0)) order by d.day)
         from generate_series(today - (p_days - 1), today, interval '1 day') as d(day)
         left join (
           select (created_at at time zone tz)::date as day,

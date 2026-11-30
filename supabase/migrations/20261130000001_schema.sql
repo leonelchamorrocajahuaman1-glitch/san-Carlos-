@@ -194,7 +194,7 @@ insert into public.store_settings (id) values (1) on conflict (id) do nothing;
 -- updated_at helper
 -- ---------------------------------------------------------------------------
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end;
 $$;
 
