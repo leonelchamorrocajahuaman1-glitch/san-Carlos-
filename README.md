@@ -83,3 +83,11 @@ Abre `http://localhost:3000`. El panel está en `http://localhost:3000/admin/log
 - `tools/prepare-glb.mjs`: corrección de texturas y compresión del modelo 3D original.
 - `tools/build-standalone.mjs`: versión de un solo archivo de la experiencia 3D (sin tienda).
 - `tools/write-config.mjs`: genera `js/config.js` desde variables de entorno.
+
+## Estado actual (producción)
+
+- **Tienda**: https://san-carlos-cookies.vercel.app
+- **Panel**: https://san-carlos-cookies.vercel.app/admin/login
+- **Supabase**: proyecto `san-carlos-cookies` (ref `fizprikolxbpjkfukgqk`, São Paulo). Migraciones 0001–0007 aplicadas.
+- **Vercel**: proyecto `san-carlos-cookies`. Para publicar cambios: `npx vercel deploy --prod` desde la raíz (o conecta el repositorio en Vercel → Settings → Git para que cada push despliegue solo).
+- Pendiente de tu parte: WhatsApp, datos de Yape/Plin/transferencia, dirección y horarios (en el panel); desactivar el registro público y poner la URL de producción en Supabase → Authentication → URL Configuration.

@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-# Replace with your production domain:
-Sitemap: https://TU-DOMINIO/sitemap.xml
+# Production domain (change it if you connect a custom domain):
+Sitemap: https://san-carlos-cookies.vercel.app/sitemap.xml
