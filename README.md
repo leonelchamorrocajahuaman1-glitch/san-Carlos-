@@ -30,7 +30,7 @@ Tienda virtual de galletas con la lata 3D interactiva, catálogo con presentacio
 
 ### 1. Supabase
 
-1. Crea el proyecto (o usa el que ya está creado: ver «Estado actual» al final).
+1. Crea el proyecto en https://supabase.com/dashboard (región recomendada: São Paulo, sa-east-1).
 2. Aplica las migraciones **en orden** desde *SQL Editor* (pega cada archivo y ejecuta) o con la CLI:
    ```bash
    supabase link --project-ref TU_REF
