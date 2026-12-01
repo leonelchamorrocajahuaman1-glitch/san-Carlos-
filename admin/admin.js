@@ -32,6 +32,7 @@
   $('#who').textContent = me.email;
   sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT' || !s) location.replace('/admin/login?e=expired'); });
   $('#logout').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.replace('/admin/login'); });
+  $('#changePw').addEventListener('click', e => { e.preventDefault(); document.body.classList.remove('nav-open'); changePassword(); });
   $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
   document.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.side') && !e.target.closest('#menuBtn')) document.body.classList.remove('nav-open'); });
 
@@ -77,6 +78,48 @@
     else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
   }
   const loadingBlock = (t = 'Cargando…') => `<div class="loading-block">${ic('loader-circle', 'spin')}<span>${t}</span></div>`;
+
+  // ------------------------------------------------------------------ change password
+  // Confirms the current password first (so an unattended open session can't change it), then
+  // updates it through Supabase Auth. The password never passes through our database tables.
+  function changePassword() {
+    const m = modal({ title: 'Cambiar contraseña', size: 'narrow', body: `
+      <form id="pwForm" style="display:grid;gap:14px" novalidate>
+        <input type="email" autocomplete="username" value="${esc(me.email)}" hidden readonly>
+        <div class="field"><label for="pw-cur">Contraseña actual</label><input class="input" id="pw-cur" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="pw-new">Nueva contraseña</label><input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="10" required>
+          <span class="hint">Mínimo 10 caracteres, con letras y números. Evita datos fáciles de adivinar.</span></div>
+        <div class="field"><label for="pw-rep">Repite la nueva contraseña</label><input class="input" id="pw-rep" type="password" autocomplete="new-password" required></div>
+        <label class="switch"><input type="checkbox" id="pw-show">Mostrar contraseñas</label>
+        <p class="form-msg err" id="pwErr" hidden></p>
+      </form>`,
+      foot: `<button class="btn" data-x>Cancelar</button><button class="btn primary" id="pwSave">${ic('check')}Guardar nueva contraseña</button>` });
+    const f = id => m.el.querySelector(id);
+    f('#pw-show').onchange = e => ['#pw-cur', '#pw-new', '#pw-rep'].forEach(id => { f(id).type = e.target.checked ? 'text' : 'password'; });
+    const err = t => { f('#pwErr').textContent = t; f('#pwErr').hidden = false; };
+    const save = async () => {
+      f('#pwErr').hidden = true;
+      const cur = f('#pw-cur').value, nw = f('#pw-new').value, rep = f('#pw-rep').value;
+      if (!cur) return err('Escribe tu contraseña actual.');
+      if (nw.length < 10 || !/[a-zA-Z]/.test(nw) || !/\d/.test(nw)) return err('La nueva contraseña debe tener al menos 10 caracteres, con letras y números.');
+      if (nw !== rep) return err('Las contraseñas nuevas no coinciden.');
+      if (nw === cur) return err('La nueva contraseña debe ser distinta de la actual.');
+      busy(f('#pwSave'), true, 'Guardando…');
+      const check = await sb.auth.signInWithPassword({ email: me.email, password: cur });
+      if (check.error) { busy(f('#pwSave'), false); return err('La contraseña actual no es correcta.'); }
+      const { error } = await sb.auth.updateUser({ password: nw });
+      busy(f('#pwSave'), false);
+      if (error) {
+        if (/weak|short|characters/i.test(error.message)) return err('Supabase considera esa contraseña demasiado débil. Prueba con una más larga.');
+        if (/same/i.test(error.message)) return err('La nueva contraseña debe ser distinta de la actual.');
+        return err(SC.errorMessage(error));
+      }
+      m.close();
+      toast('Contraseña actualizada. Úsala la próxima vez que ingreses.');
+    };
+    f('#pwSave').onclick = save;
+    f('#pwForm').addEventListener('submit', e => { e.preventDefault(); save(); });
+  }
 
   // ------------------------------------------------------------------ router
   const routes = {
