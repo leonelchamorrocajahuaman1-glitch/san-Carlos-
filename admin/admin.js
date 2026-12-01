@@ -80,7 +80,7 @@
 
   // ------------------------------------------------------------------ router
   const routes = {
-    dashboard: { title: 'Dashboard', render: renderDashboard },
+    dashboard: { title: 'Resumen', render: renderDashboard },
     pedidos: { title: 'Pedidos', render: renderOrders },
     productos: { title: 'Productos', render: renderProducts },
     inventario: { title: 'Inventario', render: renderInventory },
@@ -97,7 +97,7 @@
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === current));
     $('#pageTitle').textContent = r.title;
     $('#topActions').innerHTML = '';
-    document.title = r.title + ' · San Carlos Admin';
+    document.title = r.title + ' · Administración San Carlos';
     charts.forEach(c => c.destroy()); charts = [];
     document.body.classList.remove('nav-open');
     $('#view').innerHTML = loadingBlock();
@@ -672,7 +672,7 @@
           <div class="field"><label for="ai-daily">Mensajes por día (toda la tienda)</label><input class="input" id="ai-daily" type="number" min="10" max="20000" value="${s.daily_message_limit}"><span class="hint">Al llegar al límite, el chat ofrece WhatsApp.</span></div>
           <div class="field"><label for="ai-conv">Mensajes por conversación</label><input class="input" id="ai-conv" type="number" min="5" max="100" value="${s.max_messages_per_conversation}"></div>
           <div class="field"><label for="ai-rate">Mensajes por minuto (por visitante)</label><input class="input" id="ai-rate" type="number" min="1" max="30" value="${s.rate_per_minute}"></div>
-          <div class="field"><label for="ai-tok">Máximo de tokens por respuesta</label><input class="input" id="ai-tok" type="number" min="512" max="8000" step="128" value="${s.max_output_tokens}"></div>
+          <div class="field"><label for="ai-tok">Largo máximo de cada respuesta (en tokens)</label><input class="input" id="ai-tok" type="number" min="512" max="8000" step="128" value="${s.max_output_tokens}"><span class="hint">Un token equivale aproximadamente a tres cuartos de una palabra. Es la unidad con la que se cobra el uso del modelo.</span></div>
           <div class="field"><label for="ai-eff">Esfuerzo de razonamiento</label><select class="select" id="ai-eff">${[['low', 'Bajo — rápido y económico (recomendado para chat)'], ['medium', 'Medio'], ['high', 'Alto — más lento y costoso']].map(([v, l]) => `<option value="${v}"${s.effort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
         </div></section>
         <div class="row"><button class="btn primary" type="submit" id="aiSave">${ic('check')}Guardar configuración</button></div>
@@ -723,7 +723,7 @@
         ${stat('Terminaron en compra', 'receipt', st.conversions, st.conversations ? `${Math.round(st.conversions * 100 / st.conversations)} % de las conversaciones` : '')}
         ${stat('Agregados al carrito', 'shopping-bag', st.cart_adds, 'Por el asistente')}
         ${stat('Derivados a WhatsApp', 'message-circle', st.whatsapp_handoffs)}
-        ${stat('Consumo estimado', 'gauge', 'US$ ' + cost.toFixed(2), `${(st.input_tokens / 1000).toFixed(1)}k tokens entrada · ${(st.output_tokens / 1000).toFixed(1)}k salida`)}
+        ${stat('Consumo estimado', 'gauge', 'US$ ' + cost.toFixed(2), `${(st.input_tokens / 1000).toFixed(1)}k tokens leídos · ${(st.output_tokens / 1000).toFixed(1)}k tokens escritos`)}
       </div>
       <section class="panel"><div class="panel-head"><h2 class="disp">Uso diario</h2></div><div class="panel-body"><div class="chart-box"><canvas id="cAi"></canvas></div></div></section>
       <div class="dash-grid">
